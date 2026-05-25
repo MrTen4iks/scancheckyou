@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "scancheckyou",
+  "version": "${version}",
+  "name": "ScanCheckYou",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/scancheckyou/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-datagen": [
+      "org.example3.scancheckyou.client.ScanCheckYouDataGenerator"
+    ],
+    "client": [
+      "org.example3.scancheckyou.client.ScanCheckYouClient"
+    ]
+  },
+  "mixins": [
+    "scancheckyou.mixins.json",
+    {
+      "config": "scancheckyou.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
