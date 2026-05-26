@@ -2,9 +2,9 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fuck-you.client.iml" filepath="$PROJECT_DIR$/.idea/modules/fuck-you.client.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fuck-you.main.iml" filepath="$PROJECT_DIR$/.idea/modules/fuck-you.main.iml" />
-      <module fileurl="file://$PROJECT_DIR$/.idea/modules/fuck-you.test.iml" filepath="$PROJECT_DIR$/.idea/modules/fuck-you.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/scancheckyou.client.iml" filepath="$PROJECT_DIR$/.idea/modules/scancheckyou.client.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/scancheckyou.main.iml" filepath="$PROJECT_DIR$/.idea/modules/scancheckyou.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/scancheckyou.test.iml" filepath="$PROJECT_DIR$/.idea/modules/scancheckyou.test.iml" />
     </modules>
   </component>
 </project>

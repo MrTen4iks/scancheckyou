@@ -17,6 +17,27 @@ import java.util.Set;
 
 public final class ScanCheckYouHighlighterConfig {
     private static final Path CONFIG_FILE = ScanCheckYouPaths.configDir().resolve("highlighter_targets.txt");
+    private static final Set<Identifier> BLOCKED_BLOCK_TARGET_IDS = Set.of(
+            Identifier.parse("minecraft:ancient_debris"),
+            Identifier.parse("minecraft:coal_ore"),
+            Identifier.parse("minecraft:copper_ore"),
+            Identifier.parse("minecraft:deepslate_coal_ore"),
+            Identifier.parse("minecraft:deepslate_copper_ore"),
+            Identifier.parse("minecraft:deepslate_diamond_ore"),
+            Identifier.parse("minecraft:deepslate_emerald_ore"),
+            Identifier.parse("minecraft:deepslate_gold_ore"),
+            Identifier.parse("minecraft:deepslate_iron_ore"),
+            Identifier.parse("minecraft:deepslate_lapis_ore"),
+            Identifier.parse("minecraft:deepslate_redstone_ore"),
+            Identifier.parse("minecraft:diamond_ore"),
+            Identifier.parse("minecraft:emerald_ore"),
+            Identifier.parse("minecraft:gold_ore"),
+            Identifier.parse("minecraft:iron_ore"),
+            Identifier.parse("minecraft:lapis_ore"),
+            Identifier.parse("minecraft:nether_gold_ore"),
+            Identifier.parse("minecraft:nether_quartz_ore"),
+            Identifier.parse("minecraft:redstone_ore")
+    );
     private static final Set<Identifier> trackedBlockIds = new LinkedHashSet<>();
     private static final Set<Identifier> trackedEntityIds = new LinkedHashSet<>();
     private static boolean enabled = true;
@@ -53,7 +74,7 @@ public final class ScanCheckYouHighlighterConfig {
 
                 if ("enabled".equals(key)) {
                     enabled = Boolean.parseBoolean(value);
-                } else if ("block".equals(key) && id != null) {
+                } else if ("block".equals(key) && id != null && !isBlockedBlockTarget(id)) {
                     trackedBlockIds.add(id);
                 } else if ("entity".equals(key) && id != null) {
                     trackedEntityIds.add(id);
@@ -80,14 +101,15 @@ public final class ScanCheckYouHighlighterConfig {
 
         boolean blockExists = BuiltInRegistries.BLOCK.containsKey(id);
         boolean entityExists = BuiltInRegistries.ENTITY_TYPE.containsKey(id);
-        boolean blockAdded = blockExists && trackedBlockIds.add(id);
+        boolean blockedBlock = blockExists && isBlockedBlockTarget(id);
+        boolean blockAdded = blockExists && !blockedBlock && trackedBlockIds.add(id);
         boolean entityAdded = entityExists && trackedEntityIds.add(id);
 
         if (blockAdded || entityAdded) {
             save();
         }
 
-        return new AddTargetResult(id, blockExists, entityExists, blockAdded, entityAdded, false);
+        return new AddTargetResult(id, blockExists, entityExists, blockAdded, entityAdded, blockedBlock, false);
     }
 
     public static RemoveTargetResult removeTarget(String rawId) {
@@ -108,7 +130,7 @@ public final class ScanCheckYouHighlighterConfig {
 
     public static boolean isTrackedBlock(Block block) {
         Identifier id = BuiltInRegistries.BLOCK.getKey(block);
-        return id != null && trackedBlockIds.contains(id);
+        return id != null && !isBlockedBlockTarget(id) && trackedBlockIds.contains(id);
     }
 
     public static boolean isTrackedEntity(EntityType<?> entityType) {
@@ -122,6 +144,10 @@ public final class ScanCheckYouHighlighterConfig {
 
     public static Set<Identifier> trackedEntityIds() {
         return Set.copyOf(trackedEntityIds);
+    }
+
+    public static boolean isBlockedBlockTarget(Identifier id) {
+        return BLOCKED_BLOCK_TARGET_IDS.contains(id);
     }
 
     private static void addDefaultTargets() {
@@ -174,10 +200,11 @@ public final class ScanCheckYouHighlighterConfig {
             boolean entityExists,
             boolean blockAdded,
             boolean entityAdded,
+            boolean blockedBlock,
             boolean invalid
     ) {
         static AddTargetResult invalid(String rawId) {
-            return new AddTargetResult(Identifier.tryParse("minecraft:air"), false, false, false, false, true);
+            return new AddTargetResult(Identifier.tryParse("minecraft:air"), false, false, false, false, false, true);
         }
 
         boolean exists() {

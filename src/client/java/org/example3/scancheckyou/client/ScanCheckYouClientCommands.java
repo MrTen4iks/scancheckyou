@@ -87,6 +87,11 @@ public final class ScanCheckYouClientCommands {
             return 0;
         }
 
+        if (result.blockedBlock() && !result.entityExists()) {
+            source.sendError(Component.literal("Ore blocks cannot be highlighted: " + result.id()));
+            return 0;
+        }
+
         if (!result.added()) {
             source.sendFeedback(Component.literal(result.id() + " is already highlighted"));
             return 1;
@@ -156,7 +161,8 @@ public final class ScanCheckYouClientCommands {
 
     private static CompletableFuture<Suggestions> suggestTargets(SuggestionsBuilder builder) {
         Stream<Identifier> ids = Stream.concat(
-                BuiltInRegistries.BLOCK.keySet().stream(),
+                BuiltInRegistries.BLOCK.keySet().stream()
+                        .filter(id -> !ScanCheckYouHighlighterConfig.isBlockedBlockTarget(id)),
                 BuiltInRegistries.ENTITY_TYPE.keySet().stream()
         ).distinct();
         return SharedSuggestionProvider.suggestResource(ids, builder);
